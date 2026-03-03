@@ -20,11 +20,18 @@ const connectDB = async () => {
   try {
     const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/vibecoding';
     
-    await mongoose.connect(MONGO_URI);
+    // MongoDB Atlas 연결을 위한 옵션 설정
+    const options = {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    };
+    
+    await mongoose.connect(MONGO_URI, options);
     
     console.log('✅ MongoDB 연결 성공');
   } catch (error) {
     console.error('❌ MongoDB 연결 실패:', error.message);
+    console.error('전체 에러:', error);
     process.exit(1);
   }
 };
@@ -66,8 +73,8 @@ app.use((err, req, res, next) => {
 
 // MongoDB 연결 후 서버 시작
 connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`✅ 서버가 http://localhost:${PORT} 에서 실행중입니다.`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`✅ 서버가 포트 ${PORT} 에서 실행중입니다.`);
     console.log(`📝 환경: ${process.env.NODE_ENV || 'development'}`);
   });
 });
